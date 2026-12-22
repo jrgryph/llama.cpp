@@ -59,5 +59,15 @@ export async function loadServerConfig(): Promise<void> {
 
 /** The URL of a server path (`/props`, `./props`): on the configured server, else on the app's origin. */
 export function serverUrl(path: string): string {
-	return serverBase ? `${serverBase}/${path.replace(/^\.?\//, '')}` : withBase(path);
+        const cleanPath = path.replace(/^\.?\//, '');
+
+        // Route chat completions through TinyLLM RAG.
+        if (cleanPath === 'v1/chat/completions') {
+                return `http://192.168.0.250:8091/${cleanPath}`;
+        }
+
+        // Keep all other API traffic on llama.cpp.
+        return serverBase
+                ? `${serverBase}/${cleanPath}`
+                : withBase(path);
 }
